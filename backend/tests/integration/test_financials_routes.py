@@ -94,6 +94,7 @@ def test_evidence_rejects_bad_regions(client, as_user):
 def test_non_admin_is_forbidden(client, as_user):
     as_user(role=UserRole.employee)
     res = client.post(
-        "/api/financials/check", files={"financial_report": ("x.pdf", b"%PDF-1.4", "application/pdf")}
+        "/api/financials/check",
+        files={"financial_report": ("x.pdf", b"%PDF-1.4", "application/pdf")},
     )
     assert res.status_code == 403
