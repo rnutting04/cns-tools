@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+const auth = vi.hoisted(() => ({ role: 'admin' }))
+vi.mock('./AuthContext', () => ({ useAuth: () => ({ user: { role: auth.role } }) }))
 
 import apiClient from '../api/client'
 import { toast } from 'sonner'
@@ -62,5 +64,18 @@ describe('JobsProvider accounting runs', () => {
     await act(() => vi.advanceTimersByTimeAsync(10_000))
     expect(get).toHaveBeenCalledTimes(3) // stops polling once nothing is running
     vi.useRealTimers()
+  })
+
+  it('does not ask for accounting runs when the user is not an admin', async () => {
+    auth.role = 'employee'
+    try {
+      const { result } = renderHook(() => useJobs(), { wrapper })
+      await act(() => vi.advanceTimersByTimeAsync(3000))
+      expect(get).not.toHaveBeenCalled()
+      expect(result.current.inFlightCount).toBe(0)
+    } finally {
+      auth.role = 'admin'
+      vi.useRealTimers()
+    }
   })
 })

@@ -32,7 +32,7 @@ def test_requires_auth(client):
 
 
 def test_start_job_stores_pdf_and_queues_task(client, as_user, db_session):
-    user = as_user(role=UserRole.employee)
+    user = as_user(role=UserRole.admin)
     res, storage, task = _start(client)
     assert res.status_code == 202
     body = res.json()
@@ -54,7 +54,7 @@ def test_start_job_stores_pdf_and_queues_task(client, as_user, db_session):
     ],
 )
 def test_start_job_rejects_bad_input(client, as_user, tool, file, status):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res, _, task = _start(client, tool, file)
     assert res.status_code == status
     task.delay.assert_not_called()
@@ -70,7 +70,7 @@ def _start_receivables(client, files):
 
 
 def test_receivables_job_stores_each_file(client, as_user, db_session):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res, storage, task = _start_receivables(
         client,
         {
@@ -96,7 +96,7 @@ def test_receivables_job_stores_each_file(client, as_user, db_session):
     ids=["no balance sheet", "nothing to compare"],
 )
 def test_receivables_job_needs_balance_sheet_and_a_report(client, as_user, roles):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res, storage, task = _start_receivables(
         client, {r: (f"{r}.pdf", b"%PDF-1.4", "application/pdf") for r in roles}
     )
@@ -106,7 +106,7 @@ def test_receivables_job_needs_balance_sheet_and_a_report(client, as_user, roles
 
 
 def test_progress_and_incremental_results(client, as_user, db_session):
-    user = as_user(role=UserRole.employee)
+    user = as_user(role=UserRole.admin)
     results = [
         {
             "association": n,
@@ -148,7 +148,7 @@ def test_other_users_job_is_not_visible(client, as_user, db_session):
     )
     db_session.add(job)
     db_session.commit()
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     assert client.get(f"/api/accounting/jobs/{job.id}").status_code == 404
     assert client.get("/api/accounting/jobs/not-a-uuid").status_code == 404
 
@@ -158,7 +158,7 @@ def test_pending_run_shows_its_place_in_the_queue(client, as_user, db_session):
 
     from app.models.budget_job import BudgetJob
 
-    user = as_user(role=UserRole.employee)
+    user = as_user(role=UserRole.admin)
     other = factories.create_user(db_session, role=UserRole.employee)
     now = datetime.now(UTC).replace(tzinfo=None)
 
@@ -200,3 +200,11 @@ def test_pending_run_shows_its_place_in_the_queue(client, as_user, db_session):
     listed = {j["id"]: j for j in client.get("/api/accounting/jobs").json()}
     assert listed[str(mine.id)]["queue_ahead"] == 2
     assert listed[str(done.id)]["queue_ahead"] is None
+
+
+def test_non_admin_is_forbidden(client, as_user):
+    as_user(role=UserRole.employee)
+    res, _, task = _start(client)
+    assert res.status_code == 403
+    task.delay.assert_not_called()
+    assert client.get("/api/accounting/jobs").status_code == 403

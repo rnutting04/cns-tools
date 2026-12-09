@@ -72,7 +72,12 @@ const NAV_ITEMS: NavItem[] = [
     icon: <AccountBalanceIcon fontSize="small" />,
     roles: ['admin', 'super_admin'],
   },
-  { label: 'Accounting tools', to: '/accounting', icon: <CalculateIcon fontSize="small" /> },
+  {
+    label: 'Accounting tools',
+    to: '/accounting',
+    icon: <CalculateIcon fontSize="small" />,
+    roles: ['admin', 'super_admin'],
+  },
   {
     label: 'Reminders',
     to: '/reminders',

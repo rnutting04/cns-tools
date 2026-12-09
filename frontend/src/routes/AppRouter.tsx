@@ -72,7 +72,14 @@ export default function AppRouter() {
               </ProtectedRoute>
             }
           />
-          <Route path="accounting" element={<AccountingLayout />}>
+          <Route
+            path="accounting"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
+                <AccountingLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<AccountingOverview />} />
             <Route path="review" element={<FinancialChecksPage />} />
             <Route path="audit-threshold" element={<RevenueThresholdTool />} />

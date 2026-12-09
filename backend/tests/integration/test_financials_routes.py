@@ -22,7 +22,7 @@ def test_requires_auth(client):
 
 
 def test_rejects_non_pdf(client, as_user):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res = client.post(
         "/api/financials/check", files={"financial_report": ("x.pdf", b"hello", "application/pdf")}
     )
@@ -30,7 +30,7 @@ def test_rejects_non_pdf(client, as_user):
 
 
 def test_rejects_corrupt_pdf(client, as_user):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res = client.post(
         "/api/financials/check",
         files={"financial_report": ("x.pdf", b"%PDF-1.4 garbage", "application/pdf")},
@@ -40,7 +40,7 @@ def test_rejects_corrupt_pdf(client, as_user):
 
 @pytest.mark.skipif(not PACKET.exists(), reason="sample packet not present")
 def test_real_packet_report_and_audit(client, as_user, db_session):
-    user = as_user(role=UserRole.employee)
+    user = as_user(role=UserRole.admin)
     res = client.post(
         "/api/financials/check",
         files={"financial_report": (PACKET.name, PACKET.read_bytes(), "application/pdf")},
@@ -60,7 +60,7 @@ def test_real_packet_report_and_audit(client, as_user, db_session):
 
 @pytest.mark.skipif(not PACKET.exists(), reason="sample packet not present")
 def test_report_without_images_then_evidence(client, as_user):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     pdf = (PACKET.name, PACKET.read_bytes(), "application/pdf")
     res = client.post(
         "/api/financials/check", files={"financial_report": pdf}, data={"images": "false"}
@@ -82,10 +82,18 @@ def test_report_without_images_then_evidence(client, as_user):
 
 
 def test_evidence_rejects_bad_regions(client, as_user):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res = client.post(
         "/api/financials/evidence",
         files={"financial_report": ("x.pdf", b"%PDF-1.4", "application/pdf")},
         data={"regions": '[{"page": 0, "bbox": [1, 2]}]'},
     )
     assert res.status_code == 422
+
+
+def test_non_admin_is_forbidden(client, as_user):
+    as_user(role=UserRole.employee)
+    res = client.post(
+        "/api/financials/check", files={"financial_report": ("x.pdf", b"%PDF-1.4", "application/pdf")}
+    )
+    assert res.status_code == 403

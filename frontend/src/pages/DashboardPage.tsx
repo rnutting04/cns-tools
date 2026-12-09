@@ -253,7 +253,11 @@ export default function DashboardPage() {
     staleTime: REFERENCE_STALE_TIME,
   })
   const jobsQuery = useQuery({ queryKey: queryKeys.jobs, queryFn: fetchJobs })
-  const runsQuery = useQuery({ queryKey: queryKeys.accountingJobs, queryFn: fetchAccountingJobs })
+  const runsQuery = useQuery({
+    queryKey: queryKeys.accountingJobs,
+    queryFn: fetchAccountingJobs,
+    enabled: isAdmin,
+  })
 
   const recent = useMemo(
     () =>
@@ -342,14 +346,14 @@ export default function DashboardPage() {
             to: '/ai/budget',
             icon: <AccountBalanceIcon />,
           },
+          ...ACCOUNTING_TOOLS.map((t) => ({
+            label: t.title,
+            description: t.input,
+            to: `/accounting/${t.path}`,
+            icon: t.icon,
+          })),
         ]
       : []),
-    ...ACCOUNTING_TOOLS.map((t) => ({
-      label: t.title,
-      description: t.input,
-      to: `/accounting/${t.path}`,
-      icon: t.icon,
-    })),
   ]
 
   const openRow = (row: JobRow) => navigate(row.run ? jobLink(row.run) : '/jobs')
@@ -386,14 +390,16 @@ export default function DashboardPage() {
               New reminder
             </Button>
           )}
-          <Button
-            component={Link}
-            to="/accounting"
-            variant="outlined"
-            startIcon={<CalculateIcon />}
-          >
-            Accounting tools
-          </Button>
+          {isAdmin && (
+            <Button
+              component={Link}
+              to="/accounting"
+              variant="outlined"
+              startIcon={<CalculateIcon />}
+            >
+              Accounting tools
+            </Button>
+          )}
           <Button
             component={Link}
             to="/letters"
@@ -475,15 +481,19 @@ export default function DashboardPage() {
                 <ToolItem key={t.to} t={t} />
               ))}
             </List>
-            <Divider sx={{ mt: 1 }} />
-            <Box px={2.5} pt={1.5}>
-              <Overline>Finance & accounting</Overline>
-            </Box>
-            <List disablePadding sx={{ pb: 1 }}>
-              {finance.map((t) => (
-                <ToolItem key={t.to} t={t} />
-              ))}
-            </List>
+            {finance.length > 0 && (
+              <>
+                <Divider sx={{ mt: 1 }} />
+                <Box px={2.5} pt={1.5}>
+                  <Overline>Finance & accounting</Overline>
+                </Box>
+                <List disablePadding sx={{ pb: 1 }}>
+                  {finance.map((t) => (
+                    <ToolItem key={t.to} t={t} />
+                  ))}
+                </List>
+              </>
+            )}
           </Paper>
         </Grid>
       </Grid>

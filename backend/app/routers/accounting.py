@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.models.accounting_job import AccountingJob
 from app.models.budget_job import BudgetJob
 from app.models.letter_job import JobStatus
@@ -49,7 +49,7 @@ from app.services.storage import storage_service
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/accounting", tags=["accounting"])
+router = APIRouter(prefix="/accounting", tags=["accounting"], dependencies=[Depends(require_admin)])
 
 MAX_PDF_BYTES = 40 * 1024 * 1024
 _PDF_ERRORS = PDF_ERRORS

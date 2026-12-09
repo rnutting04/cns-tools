@@ -43,13 +43,13 @@ def test_requires_auth(client):
 
 
 def test_rejects_non_xlsx(client, as_user):
-    as_user(role=UserRole.employee)
+    as_user(role=UserRole.admin)
     res = client.post(URL, files={"workbook": ("x.xlsx", b"not a workbook", XLSX)})
     assert res.status_code == 422
 
 
 def test_flags_negative_line_and_audits(client, as_user, db_session):
-    user = as_user(role=UserRole.employee)
+    user = as_user(role=UserRole.admin)
     res = client.post(URL, files={"workbook": ("mass.xlsx", _workbook_bytes(), XLSX)})
     assert res.status_code == 200
     body = res.json()
@@ -61,3 +61,12 @@ def test_flags_negative_line_and_audits(client, as_user, db_session):
     event = db_session.query(AuditEvent).filter_by(action="excel.reserve_schedule.check").one()
     assert event.actor_user_id == user.id
     assert event.event_metadata["issues"] == 1
+
+
+def test_non_admin_is_forbidden(client, as_user):
+    as_user(role=UserRole.employee)
+    res = client.post(
+        "/api/excel/reserve-schedule/check",
+        files={"file": ("x.xlsx", b"x", "application/octet-stream")},
+    )
+    assert res.status_code == 403

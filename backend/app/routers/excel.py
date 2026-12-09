@@ -8,7 +8,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.models.user import User
 from app.schemas.excel import (
     ReserveScheduleIssue,
@@ -20,7 +20,7 @@ from app.services.excel.reserve_schedule import check_workbook
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/excel", tags=["excel"])
+router = APIRouter(prefix="/excel", tags=["excel"], dependencies=[Depends(require_admin)])
 
 MAX_XLSX_BYTES = 25 * 1024 * 1024  # the MASS workbook is ~1 MB
 

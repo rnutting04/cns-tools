@@ -6,7 +6,7 @@ from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.models.user import User
 from app.schemas.financials import (
     FinancialCheckReport,
@@ -20,7 +20,7 @@ from app.services.financials.report import build_report, render_evidence
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/financials", tags=["financials"])
+router = APIRouter(prefix="/financials", tags=["financials"], dependencies=[Depends(require_admin)])
 
 MAX_PDF_BYTES = 40 * 1024 * 1024  # sample packets are 6-10 MB
 # A packet yields ~30 regions; this only guards against abuse.

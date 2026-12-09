@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import apiClient from '../api/client'
+import { useAuth } from './AuthContext'
+import { hasRole } from '../utils/auth'
 import { JOB_TOOLS, jobLink } from '../pages/accounting/jobTools'
 import type { AccountingJobSummary, JobDetail, JobStatus, JobType } from '../types'
 
@@ -118,7 +120,11 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     setAccountingJobs((prev) => ({ ...prev, [job.id]: { ...prev[job.id], ...job } }))
   }, [])
 
+  const { user } = useAuth()
+  const isAdmin = user ? hasRole(user, ['admin', 'super_admin']) : false
+
   useEffect(() => {
+    if (!isAdmin) return
     let cancelled = false
     apiClient
       .get<AccountingJobSummary[]>('/api/accounting/jobs')
@@ -135,7 +141,7 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isAdmin])
 
   const accountingInFlight = useMemo(
     () =>

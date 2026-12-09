@@ -20,6 +20,8 @@ import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid'
 import { useNavigate } from 'react-router-dom'
 import apiClient from '../api/client'
 import { useJobs } from '../context/JobsContext'
+import { useAuth } from '../context/AuthContext'
+import { hasRole } from '../utils/auth'
 import ErrorAlert from '../components/layout/ErrorAlert'
 import JobStatusChip from '../components/common/JobStatusChip'
 import LetterDetailDialog from '../components/letters/LetterDetailDialog'
@@ -162,18 +164,22 @@ export default function JobsPage() {
   const [detailBudgetJobId, setDetailBudgetJobId] = useState<string | null>(null)
   const [tab, setTab] = useState<TabValue>('all')
   const { jobs: liveJobs, accountingJobs: liveRuns, inFlightCount } = useJobs()
+  const { user } = useAuth()
+  const isAdmin = user ? hasRole(user, ['admin', 'super_admin']) : false
 
   const fetchJobs = useCallback(async () => {
     const [jobs, accounting] = await Promise.allSettled([
       apiClient.get<Job[]>('/api/jobs'),
-      apiClient.get<AccountingJobSummary[]>('/api/accounting/jobs'),
+      isAdmin
+        ? apiClient.get<AccountingJobSummary[]>('/api/accounting/jobs')
+        : Promise.resolve({ data: [] as AccountingJobSummary[] }),
     ])
     if (jobs.status === 'fulfilled') setAllJobs(jobs.value.data)
     if (accounting.status === 'fulfilled') setRuns(accounting.value.data)
     if (jobs.status === 'rejected' || accounting.status === 'rejected')
       setError('Failed to load jobs.')
     setLoading(false)
-  }, [])
+  }, [isAdmin])
 
   useEffect(() => {
     fetchJobs()
