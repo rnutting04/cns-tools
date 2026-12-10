@@ -22,6 +22,12 @@ import NotFoundPage from '../pages/NotFoundPage'
 import SettingsPage from '../pages/settings/SettingsPage'
 import AuditPage from '../pages/AuditPage'
 import RemindersPage from '../pages/RemindersPage'
+import RequestsPage from '../pages/requests/RequestsPage'
+import CouponOrderPage from '../pages/requests/CouponOrderPage'
+import EmergencyCheckPage from '../pages/requests/EmergencyCheckPage'
+import BankUpdatePage from '../pages/requests/BankUpdatePage'
+
+const STAFF = ['manager', 'admin', 'super_admin'] as const
 
 export default function AppRouter() {
   return (
@@ -56,6 +62,38 @@ export default function AppRouter() {
           <Route path="letters" element={<LetterGeneratorPage />} />
           <Route path="letters/generated" element={<Navigate to="/jobs" replace />} />
           <Route path="jobs" element={<JobsPage />} />
+          <Route
+            path="requests"
+            element={
+              <ProtectedRoute allowedRoles={[...STAFF]}>
+                <RequestsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="requests/coupon-order"
+            element={
+              <ProtectedRoute allowedRoles={[...STAFF]}>
+                <CouponOrderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="requests/emergency-check"
+            element={
+              <ProtectedRoute allowedRoles={[...STAFF]}>
+                <EmergencyCheckPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="requests/bank-update"
+            element={
+              <ProtectedRoute allowedRoles={[...STAFF]}>
+                <BankUpdatePage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="reminders"
             element={

@@ -14,6 +14,7 @@ from app.routers import (
     jobs,
     managers,
     reminders,
+    request_forms,
     templates,
     user,
 )
@@ -44,6 +45,7 @@ app.include_router(financials.router, prefix="/api")
 app.include_router(excel.router, prefix="/api")
 app.include_router(accounting.router, prefix="/api")
 app.include_router(reminders.router, prefix="/api")
+app.include_router(request_forms.router, prefix="/api")
 
 
 @app.get("/health")

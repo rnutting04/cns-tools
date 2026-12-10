@@ -3,7 +3,7 @@ from html import escape
 from app.celery_app import celery_app
 from app.config.settings import settings
 from app.services.email import layout
-from app.services.email.sender import send_email
+from app.services.email.sender import EmailAttachment, send_email
 
 
 @celery_app.task(
@@ -13,8 +13,15 @@ from app.services.email.sender import send_email
     autoretry_for=(Exception,),
     retry_backoff=True,
 )
-def send_email_task(self, to: str, subject: str, html: str) -> None:
-    send_email(to, subject, html)
+def send_email_task(
+    self,
+    to: str | list[str],
+    subject: str,
+    html: str,
+    reply_to: str | None = None,
+    attachments: list[EmailAttachment] | None = None,
+) -> None:
+    send_email(to, subject, html, reply_to=reply_to, attachments=attachments)
 
 
 def _login_steps(to: str) -> str:

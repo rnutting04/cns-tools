@@ -96,6 +96,43 @@ def credentials(email: str, temp_password: str) -> str:
     )
 
 
+def subheading(text: str) -> str:
+    return (
+        f'<h2 style="margin:4px 0 10px;font-family:{FONT};font-size:13px;font-weight:700;'
+        f"text-transform:uppercase;letter-spacing:0.6px;"
+        f'color:{NAVY};">{escape(text)}</h2>'
+    )
+
+
+def details(rows: list[tuple[str, str]]) -> str:
+    """Label / value pairs in a bordered panel, e.g. the answers on a form.
+
+    Both are plain text: they're escaped here, and line breaks in a value are
+    kept (addresses, comments).
+    """
+    cells = ""
+    for i, (label, value) in enumerate(rows):
+        border = f"border-top:1px solid {BORDER};" if i else ""
+        shown = escape(value).replace("\n", "<br />") if value else "&mdash;"
+        cells += (
+            f'<tr><td width="38%" valign="top" style="padding:9px 12px 9px 0;{border}'
+            f"font-family:{FONT};font-size:12px;font-weight:600;"
+            f"text-transform:uppercase;letter-spacing:0.5px;"
+            f'color:{TEXT_MUTED};">{escape(label)}</td>'
+            f'<td valign="top" style="padding:9px 0;{border}font-family:{FONT};'
+            f'font-size:14px;line-height:1.5;color:{TEXT};">{shown}</td></tr>'
+        )
+    return (
+        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
+        f'width="100%" style="margin:0 0 20px;background:{PAGE_BG};'
+        f'border:1px solid {BORDER};border-radius:8px;">'
+        f'<tr><td style="padding:8px 20px;">'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
+        f'width="100%">{cells}</table>'
+        f"</td></tr></table>"
+    )
+
+
 def button(label: str, url: str) -> str:
     """A CTA button. The padded, coloured table cell is what Outlook honours."""
     return (

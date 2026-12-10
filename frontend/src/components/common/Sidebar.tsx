@@ -15,6 +15,7 @@ import WorkHistoryIcon from '@mui/icons-material/WorkHistory'
 import FolderIcon from '@mui/icons-material/Folder'
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
 import CalculateIcon from '@mui/icons-material/Calculate'
+import AssignmentIcon from '@mui/icons-material/Assignment'
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive'
 import SettingsIcon from '@mui/icons-material/Settings'
 import SecurityIcon from '@mui/icons-material/Security'
@@ -71,6 +72,12 @@ const NAV_ITEMS: NavItem[] = [
     to: '/ai/budget',
     icon: <AccountBalanceIcon fontSize="small" />,
     roles: ['admin', 'super_admin'],
+  },
+  {
+    label: 'Requests',
+    to: '/requests',
+    icon: <AssignmentIcon fontSize="small" />,
+    roles: ['manager', 'admin', 'super_admin'],
   },
   {
     label: 'Accounting tools',
