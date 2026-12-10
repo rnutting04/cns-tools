@@ -240,9 +240,20 @@ def render(
     title: str,
     blocks: list[str],
     footer_note: str | None = None,
+    reply_hint: bool = True,
 ) -> str:
-    """Wrap body `blocks` in the branded shell and return a full HTML document."""
+    """Wrap body `blocks` in the branded shell and return a full HTML document.
+
+    `reply_hint=False` drops the "Questions? Reply to this email" footer line,
+    for mail nobody is expected to answer.
+    """
     body = "".join(blocks)
+    contact = (
+        f'<p style="margin:0 0 10px;font-family:{FONT};font-size:12px;line-height:1.5;'
+        f'color:{TEXT_MUTED};">{_footer_contact()}</p>'
+        if reply_hint
+        else ""
+    )
     note = (
         f'<p style="margin:0 0 10px;font-family:{FONT};font-size:12px;'
         f'line-height:1.5;color:{TEXT_MUTED};">{footer_note}</p>'
@@ -297,9 +308,7 @@ def render(
         <tr>
           <td class="pad" style="padding:22px 36px 0;">
             {note}
-            <p style="margin:0 0 10px;font-family:{FONT};font-size:12px;line-height:1.5;color:{TEXT_MUTED};">
-              {_footer_contact()}
-            </p>
+            {contact}
             <p style="margin:0;font-family:{FONT};font-size:12px;line-height:1.5;color:{TEXT_MUTED};">
               {escape(PRODUCT_NAME)} &middot; {escape(COMPANY_NAME)}
             </p>

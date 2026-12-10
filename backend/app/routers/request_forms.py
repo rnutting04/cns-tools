@@ -155,12 +155,13 @@ def _submit(
             layout.heading(title),
             layout.paragraph(
                 f"<b>{escape(_name(user))}</b> submitted this request for "
-                f"<b>{escape(assoc.legal_name)}</b>. Reply to this email to reach them."
+                f"<b>{escape(assoc.legal_name)}</b>."
             ),
             answers,
             files,
         ],
         footer_note="Sent from the Requests page in C&amp;S Tools.",
+        reply_hint=False,
     )
     receipt_html = layout.render(
         preheader=f"Your {title.lower()} was sent.",
@@ -176,10 +177,12 @@ def _submit(
             files,
         ],
         footer_note="Keep this email as your record of the request.",
+        reply_hint=False,
     )
 
+    # Shows as "Ryan Nutting via C&S Tools"; no reply is expected.
     send_email_task.delay(
-        recipients, subject, staff_html, reply_to=user.email, attachments=attachments or None
+        recipients, subject, staff_html, from_name=_name(user), attachments=attachments or None
     )
     send_email_task.delay(user.email, f"Received: {subject}", receipt_html)
 

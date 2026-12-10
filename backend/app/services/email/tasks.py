@@ -18,10 +18,10 @@ def send_email_task(
     to: str | list[str],
     subject: str,
     html: str,
-    reply_to: str | None = None,
+    from_name: str | None = None,
     attachments: list[EmailAttachment] | None = None,
 ) -> None:
-    send_email(to, subject, html, reply_to=reply_to, attachments=attachments)
+    send_email(to, subject, html, from_name=from_name, attachments=attachments)
 
 
 def _login_steps(to: str) -> str:

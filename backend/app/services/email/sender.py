@@ -1,4 +1,5 @@
 import logging
+from email.utils import formataddr, parseaddr
 from typing import TypedDict
 
 from app.config.environment import Environment
@@ -6,10 +7,23 @@ from app.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+PRODUCT_NAME = "C&S Tools"
+
 
 class EmailAttachment(TypedDict):
     filename: str
     content: str  # base64; plain strings keep the Celery payload JSON-safe
+
+
+def from_header(from_name: str | None = None) -> str:
+    """The From header. With ``from_name`` the sender reads
+    "Ryan Nutting via C&S Tools" on our usual address, so recipients see who it
+    came from. (Mail can only come from a domain verified with Resend, so it
+    can't be the person's own address.)"""
+    if not from_name or not from_name.strip():
+        return settings.EMAIL_FROM
+    _, address = parseaddr(settings.EMAIL_FROM)
+    return formataddr((f"{from_name.strip()} via {PRODUCT_NAME}", address))
 
 
 def send_email(
@@ -17,13 +31,12 @@ def send_email(
     subject: str,
     html: str,
     *,
-    reply_to: str | None = None,
+    from_name: str | None = None,
     attachments: list[EmailAttachment] | None = None,
 ) -> None:
     """Send one email. A list in ``to`` puts every address on the same email.
 
-    ``reply_to`` overrides the default EMAIL_REPLY_TO for this message (used so
-    replies to a request go back to the person who submitted it).
+    ``from_name`` shows a person as the sender (see ``from_header``).
     """
     env = Environment.current()
     to_list = [to] if isinstance(to, str) else list(to)
@@ -61,14 +74,13 @@ def send_email(
 
     resend.api_key = settings.RESEND_API_KEY
     params = {
-        "from": settings.EMAIL_FROM,
+        "from": from_header(from_name),
         "to": recipients if len(recipients) > 1 else recipients[0],
         "subject": subject,
         "html": html,
     }
-    reply = reply_to or settings.EMAIL_REPLY_TO
-    if reply:
-        params["reply_to"] = reply
+    if settings.EMAIL_REPLY_TO:
+        params["reply_to"] = settings.EMAIL_REPLY_TO
     if attachments:
         params["attachments"] = [dict(a) for a in attachments]
     resend.Emails.send(params)

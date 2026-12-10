@@ -114,7 +114,8 @@ class TestCouponOrder:
         to, subject, html = staff.args
         assert to == cfg.COUPON_ORDER_RECIPIENTS  # one email, all recipients
         assert subject == out["subject"]
-        assert staff.kwargs["reply_to"] == user.email
+        assert staff.kwargs["from_name"] == "Ryan N"
+        assert "Reply to this email" not in html and "reply to this email" not in html
         assert "$1,250.50" in html and "Monthly" in html and "18%" in html
 
         assert receipt.args[0] == user.email
