@@ -27,3 +27,23 @@ export function downloadCsv(rows: (string | number | null | undefined)[][], file
   a.click()
   URL.revokeObjectURL(url)
 }
+
+const UNASSIGNED = 'No manager assigned'
+
+/** Results grouped by the association's manager (A–Z, unassigned last),
+ * each group sorted by association name. */
+export function groupByManager<T extends { association: string; manager?: string | null }>(
+  results: T[],
+): { manager: string; results: T[] }[] {
+  const groups = new Map<string, T[]>()
+  for (const r of results) {
+    const key = r.manager || UNASSIGNED
+    groups.set(key, [...(groups.get(key) ?? []), r])
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === UNASSIGNED ? 1 : b === UNASSIGNED ? -1 : a.localeCompare(b)))
+    .map(([manager, rs]) => ({
+      manager,
+      results: [...rs].sort((x, y) => x.association.localeCompare(y.association)),
+    }))
+}

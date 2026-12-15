@@ -583,6 +583,8 @@ export interface AccountingJobResult {
   last_page: number
   flagged: boolean
   result: SectionResult
+  /** Manager of the matching association; null if unmatched or unassigned. */
+  manager?: string | null
 }
 
 export interface AccountingJobDetail extends AccountingJobSummary {

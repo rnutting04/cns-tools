@@ -40,6 +40,7 @@ from app.services.audit import log_event
 from app.services.financials.batch import TOOLS
 from app.services.financials.extract import Packet, Value, extract_packet
 from app.services.financials.fdic import Account, fdic_exposure
+from app.services.financials.managers import managers_for
 from app.services.financials.ocr import ocr_available
 from app.services.financials.pdf import PDF_ERRORS, Page, load_pages
 from app.services.financials.receivables import ROLES
@@ -354,7 +355,10 @@ def get_job(
     """Progress and results. ``since`` returns only results after the first
     ``since`` (associations finished since the last poll)."""
     job = _own_job(db, job_id, current_user)
+    new = (job.results or [])[max(since, 0) :]
+    # Looked up on every poll (not stored) so reassignments show up.
+    managers = managers_for(db, (r["association"] for r in new)) if new else {}
     return AccountingJobDetail(
         **_summary(job, db),
-        results=[AccountingJobResult(**r) for r in (job.results or [])[max(since, 0) :]],
+        results=[AccountingJobResult(**r, manager=managers.get(r["association"])) for r in new],
     )

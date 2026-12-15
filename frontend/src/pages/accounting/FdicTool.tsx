@@ -14,8 +14,9 @@ import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import type { AccountingJobResult, FdicAccount, FdicSectionResult } from '../../types'
-import { money } from './helpers'
+import { groupByManager, money } from './helpers'
 import JobRunner from './JobRunner'
+import { ManagerRow } from './shared'
 
 type Filter = 'all' | 'over' | 'unknown' | 'problems'
 
@@ -246,8 +247,13 @@ function ResultsTable({ results, running }: { results: AccountingJobResult[]; ru
             </TableRow>
           </TableHead>
           <TableBody>
-            {shown.map((r) => (
-              <Row key={`${r.association}-${r.first_page}`} r={r} />
+            {groupByManager(shown).map((g) => (
+              <Fragment key={g.manager}>
+                <ManagerRow manager={g.manager} count={g.results.length} colSpan={4} />
+                {g.results.map((r) => (
+                  <Row key={`${r.association}-${r.first_page}`} r={r} />
+                ))}
+              </Fragment>
             ))}
           </TableBody>
         </Table>
@@ -258,13 +264,24 @@ function ResultsTable({ results, running }: { results: AccountingJobResult[]; ru
 
 function toCsv(results: AccountingJobResult[]) {
   const rows: (string | number | null)[][] = [
-    ['Association', 'Pages', 'Bank', 'Total at bank', 'At or over $250k', 'Accounts', 'Notes'],
+    [
+      'Manager',
+      'Association',
+      'Pages',
+      'Bank',
+      'Total at bank',
+      'At or over $250k',
+      'Accounts',
+      'Notes',
+    ],
   ]
-  for (const r of results) {
+  for (const r of groupByManager(results).flatMap((g) => g.results)) {
     const pages = `${r.first_page}-${r.last_page}`
+    const mgr = r.manager ?? null
     const v = fdic(r)
     if (!v) {
       rows.push([
+        mgr,
         r.association,
         pages,
         null,
@@ -277,6 +294,7 @@ function toCsv(results: AccountingJobResult[]) {
     }
     for (const i of v.institutions) {
       rows.push([
+        mgr,
         r.association,
         pages,
         i.name,
@@ -288,6 +306,7 @@ function toCsv(results: AccountingJobResult[]) {
     }
     for (const a of v.unrecognized) {
       rows.push([
+        mgr,
         r.association,
         pages,
         'Unrecognized',

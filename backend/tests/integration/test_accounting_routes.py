@@ -141,6 +141,42 @@ def test_progress_and_incremental_results(client, as_user, db_session):
     assert [j["id"] for j in listed] == [str(job.id)]
 
 
+def test_results_carry_the_associations_manager(client, as_user, db_session):
+    user = as_user(role=UserRole.admin)
+    jo = factories.create_user(db_session, fname="Jo", lname="Ames")
+    sam = factories.create_user(db_session, fname="Sam", lname="Bell")
+    for mgr, legal, short in [
+        (jo, "Mar Cove Condominium Association, Inc", "Mar Cove"),
+        (sam, "1500 State Street Condominium Association, Inc", "1500 State Street"),
+        (sam, "Banbury Condominium Association, Inc", "Banbury"),
+    ]:
+        assoc = factories.create_association(db_session, legal_name=legal, filter_name=short)
+        factories.assign_manager(db_session, mgr, assoc)
+    factories.create_association(db_session, legal_name="Cove Pointe", filter_name="Cove Pointe")
+    names = [
+        "Mar Cove Condominium",  # starts with the short name
+        "1500 State Street Condo",  # legal name cut short
+        "Banbury II Condo",  # a different Banbury: no match
+        "Cove Pointe",  # matched, no manager
+        "Somewhere Else",
+    ]
+    job = AccountingJob(
+        tool="fdic",
+        filename="Bal Sheet.pdf",
+        status=JobStatus.complete,
+        results=[
+            {"association": n, "first_page": 1, "last_page": 1, "flagged": False, "result": {}}
+            for n in names
+        ],
+        created_by=user.id,
+    )
+    db_session.add(job)
+    db_session.commit()
+
+    body = client.get(f"/api/accounting/jobs/{job.id}").json()
+    assert [r["manager"] for r in body["results"]] == ["Jo Ames", "Sam Bell", None, None, None]
+
+
 def test_other_users_job_is_not_visible(client, as_user, db_session):
     other = factories.create_user(db_session, role=UserRole.employee)
     job = AccountingJob(

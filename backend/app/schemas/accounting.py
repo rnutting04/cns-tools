@@ -80,6 +80,9 @@ class AccountingJobResult(BaseModel):
     # otherwise the FDIC ({limit, institutions, unrecognized}) or revenue
     # threshold ({ytd_actual, annual}) result.
     result: dict[str, Any]
+    # Manager of the matching association in the app; None if the report's
+    # name matched no association or it has no manager assigned.
+    manager: str | None = None
 
 
 class AccountingJobDetail(AccountingJobSummary):

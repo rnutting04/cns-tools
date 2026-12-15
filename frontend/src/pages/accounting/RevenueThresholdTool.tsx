@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import Table from '@mui/material/Table'
@@ -16,8 +16,9 @@ import type {
   RevenueBasis,
   RevenueSectionResult,
 } from '../../types'
-import { money } from './helpers'
+import { groupByManager, money } from './helpers'
 import JobRunner from './JobRunner'
+import { ManagerRow } from './shared'
 
 const TIER: Record<
   ReportTier,
@@ -131,54 +132,14 @@ function ResultsTable({ results, running }: { results: AccountingJobResult[]; ru
             </TableRow>
           </TableHead>
           <TableBody>
-            {shown.map((r) => {
-              const v = revenue(r)
-              const notes = v ? [...new Set([...doubts(v.ytd_actual), ...doubts(v.annual)])] : []
-              return (
-                <TableRow key={`${r.association}-${r.first_page}`} hover>
-                  <TableCell>
-                    <Box display="flex" alignItems="center" gap={0.75}>
-                      <Typography variant="body2" fontWeight={600}>
-                        {r.association}
-                      </Typography>
-                      {notes.length > 0 && (
-                        <Tooltip title={notes.join(' · ')}>
-                          <ErrorOutlineIcon sx={{ fontSize: 16, color: 'warning.main' }} />
-                        </Tooltip>
-                      )}
-                    </Box>
-                    <Typography variant="caption" color="text.secondary">
-                      {r.first_page === r.last_page
-                        ? `page ${r.first_page}`
-                        : `pages ${r.first_page}–${r.last_page}`}
-                    </Typography>
-                    {!v && (
-                      <Typography variant="caption" color="warning.main" display="block">
-                        {(r.result as { problem: string }).problem}
-                      </Typography>
-                    )}
-                  </TableCell>
-                  {v ? (
-                    <>
-                      <TableCell align="right">
-                        <Amount basis={v.ytd_actual} />
-                      </TableCell>
-                      <TableCell>
-                        <TierChip tier={v.ytd_actual.tier} />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Amount basis={v.annual} />
-                      </TableCell>
-                      <TableCell>
-                        <TierChip tier={v.annual.tier} />
-                      </TableCell>
-                    </>
-                  ) : (
-                    <TableCell colSpan={4} />
-                  )}
-                </TableRow>
-              )
-            })}
+            {groupByManager(shown).map((g) => (
+              <Fragment key={g.manager}>
+                <ManagerRow manager={g.manager} count={g.results.length} colSpan={5} />
+                {g.results.map((r) => (
+                  <ResultRow key={`${r.association}-${r.first_page}`} r={r} />
+                ))}
+              </Fragment>
+            ))}
           </TableBody>
         </Table>
       </Box>
@@ -186,9 +147,59 @@ function ResultsTable({ results, running }: { results: AccountingJobResult[]; ru
   )
 }
 
+function ResultRow({ r }: { r: AccountingJobResult }) {
+  const v = revenue(r)
+  const notes = v ? [...new Set([...doubts(v.ytd_actual), ...doubts(v.annual)])] : []
+  return (
+    <TableRow key={`${r.association}-${r.first_page}`} hover>
+      <TableCell>
+        <Box display="flex" alignItems="center" gap={0.75}>
+          <Typography variant="body2" fontWeight={600}>
+            {r.association}
+          </Typography>
+          {notes.length > 0 && (
+            <Tooltip title={notes.join(' · ')}>
+              <ErrorOutlineIcon sx={{ fontSize: 16, color: 'warning.main' }} />
+            </Tooltip>
+          )}
+        </Box>
+        <Typography variant="caption" color="text.secondary">
+          {r.first_page === r.last_page
+            ? `page ${r.first_page}`
+            : `pages ${r.first_page}–${r.last_page}`}
+        </Typography>
+        {!v && (
+          <Typography variant="caption" color="warning.main" display="block">
+            {(r.result as { problem: string }).problem}
+          </Typography>
+        )}
+      </TableCell>
+      {v ? (
+        <>
+          <TableCell align="right">
+            <Amount basis={v.ytd_actual} />
+          </TableCell>
+          <TableCell>
+            <TierChip tier={v.ytd_actual.tier} />
+          </TableCell>
+          <TableCell align="right">
+            <Amount basis={v.annual} />
+          </TableCell>
+          <TableCell>
+            <TierChip tier={v.annual.tier} />
+          </TableCell>
+        </>
+      ) : (
+        <TableCell colSpan={4} />
+      )}
+    </TableRow>
+  )
+}
+
 function toCsv(results: AccountingJobResult[]) {
   const rows: (string | number | null)[][] = [
     [
+      'Manager',
       'Association',
       'Pages',
       'YTD operating revenues',
@@ -203,15 +214,30 @@ function toCsv(results: AccountingJobResult[]) {
     ],
   ]
   const tier = (t: ReportTier | null) => (t ? TIER[t].label : "Couldn't read")
-  for (const r of results) {
+  for (const r of groupByManager(results).flatMap((g) => g.results)) {
     const pages = `${r.first_page}-${r.last_page}`
+    const mgr = r.manager ?? null
     const v = revenue(r)
     if (!v) {
       const problem = (r.result as { problem: string }).problem
-      rows.push([r.association, pages, null, null, null, null, null, null, null, null, problem])
+      rows.push([
+        mgr,
+        r.association,
+        pages,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        problem,
+      ])
       continue
     }
     rows.push([
+      mgr,
       r.association,
       pages,
       v.ytd_actual.operating?.amount ?? null,

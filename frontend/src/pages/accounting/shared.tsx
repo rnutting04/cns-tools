@@ -4,6 +4,8 @@ import type { DragEvent, ReactNode } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
+import TableCell from '@mui/material/TableCell'
+import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
@@ -133,5 +135,29 @@ export function DropZone({
         }}
       />
     </Paper>
+  )
+}
+
+/** A table row heading one manager's associations. */
+export function ManagerRow({
+  manager,
+  count,
+  colSpan,
+}: {
+  manager: string
+  count: number
+  colSpan: number
+}) {
+  return (
+    <TableRow>
+      <TableCell colSpan={colSpan} sx={{ bgcolor: 'action.hover', py: 0.75 }}>
+        <Typography variant="subtitle2" component="span">
+          {manager}
+        </Typography>
+        <Typography variant="caption" color="text.secondary" ml={1}>
+          {count} association{count === 1 ? '' : 's'}
+        </Typography>
+      </TableCell>
+    </TableRow>
   )
 }
