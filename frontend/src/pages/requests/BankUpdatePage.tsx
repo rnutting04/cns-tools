@@ -55,7 +55,7 @@ export default function BankUpdatePage() {
       }}
       canSubmit={canSubmit}
       submitLabel="Send update request"
-      onSubmit={() => void req.submit({ ...f, test_recipients: req.testRecipients })}
+      onSubmit={() => void req.submit(f)}
     >
       <FormControl>
         <FormLabel sx={{ typography: 'body2', fontWeight: 600 }}>Update is for</FormLabel>

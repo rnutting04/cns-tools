@@ -51,7 +51,6 @@ export default function CouponOrderPage() {
           ...f,
           coupons_per_unit: Number(f.coupons_per_unit),
           grace_period_days: Number(f.grace_period_days),
-          test_recipients: req.testRecipients,
         })
       }
     >

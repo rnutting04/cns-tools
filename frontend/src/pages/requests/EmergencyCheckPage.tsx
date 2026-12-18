@@ -62,7 +62,7 @@ export default function EmergencyCheckPage() {
 
   const send = () => {
     const form = new FormData()
-    form.append('data', JSON.stringify({ ...f, test_recipients: req.testRecipients }))
+    form.append('data', JSON.stringify(f))
     if (invoice) form.append('invoice', invoice)
     void req.submit(form)
   }

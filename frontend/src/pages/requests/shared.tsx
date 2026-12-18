@@ -6,11 +6,9 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
 import Paper from '@mui/material/Paper'
-import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
@@ -20,45 +18,6 @@ import { useAuth } from '../../context/AuthContext'
 import type { Association } from '../../types'
 import { isMoney } from './submit'
 import type { RequestSubmit } from './submit'
-
-/** Super admins only: send to chosen addresses instead of the real list. */
-function TestModePanel({ req }: { req: RequestSubmit }) {
-  if (!req.isSuperAdmin) return null
-  return (
-    <Alert
-      severity={req.testOn ? 'warning' : 'info'}
-      icon={false}
-      sx={{ '& .MuiAlert-message': { width: '100%' } }}
-    >
-      <FormControlLabel
-        control={<Switch checked={req.testOn} onChange={(e) => req.setTestOn(e.target.checked)} />}
-        label={
-          <Typography variant="body2" fontWeight={600}>
-            {req.testOn
-              ? 'Test mode: only the addresses below get this request'
-              : 'Test mode is off: this goes to the real recipients'}
-          </Typography>
-        }
-      />
-      {req.testOn && (
-        <TextField
-          label="Send test to"
-          value={req.testTo}
-          onChange={(e) => req.setTestTo(e.target.value)}
-          size="small"
-          fullWidth
-          sx={{ mt: 1, bgcolor: 'background.paper' }}
-          error={!req.testValid}
-          helperText={
-            req.testValid
-              ? 'Separate several with commas. The subject is marked [TEST]. Only super admins see this.'
-              : 'Enter one or more valid email addresses'
-          }
-        />
-      )}
-    </Alert>
-  )
-}
 
 interface ShellProps {
   title: string
@@ -80,7 +39,6 @@ export function RequestFormShell(props: ShellProps) {
     result: req.result,
     error: req.error,
     sending: req.sending,
-    canSubmit: props.canSubmit && req.testValid,
   }
   return (
     <Box maxWidth={760}>
@@ -102,10 +60,9 @@ export function RequestFormShell(props: ShellProps) {
 
       {p.result ? (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
-          <Alert severity={p.result.test ? 'warning' : 'success'} sx={{ mb: 2 }}>
-            <strong>{p.result.subject}</strong> was sent to {p.result.sent_to.join(', ')}
-            {p.result.test ? ' only (test mode)' : ''}. A copy was emailed to you at{' '}
-            {p.result.receipt_to}.
+          <Alert severity="success" sx={{ mb: 2 }}>
+            <strong>{p.result.subject}</strong> was sent to {p.result.sent_to.join(', ')}. A copy
+            was emailed to you at {p.result.receipt_to}.
           </Alert>
           <Button variant="contained" onClick={p.onAnother}>
             Submit another
@@ -122,7 +79,6 @@ export function RequestFormShell(props: ShellProps) {
           }}
         >
           <Box display="flex" flexDirection="column" gap={2.5}>
-            <TestModePanel req={req} />
             {user && (
               <Box display="grid" gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr' }} gap={2}>
                 <TextField

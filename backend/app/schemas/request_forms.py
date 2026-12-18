@@ -24,13 +24,7 @@ class _Form(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
 
-class _Request(_Form):
-    # Super admins only: send to these addresses instead of the form's real
-    # recipient list, to try a form out. Refused for anyone else.
-    test_recipients: list[EmailStr] = Field(default_factory=list, max_length=10)
-
-
-class CouponOrderIn(_Request):
+class CouponOrderIn(_Form):
     association_id: UUID
     bank: str
     assessment_type: str
@@ -59,7 +53,7 @@ class CouponOrderIn(_Request):
         return _one_of(v, cfg.COUPON_FREQUENCIES, "Frequency")
 
 
-class EmergencyCheckIn(_Request):
+class EmergencyCheckIn(_Form):
     association_id: UUID
     ap_processor: str
     bank_account_type: str
@@ -102,7 +96,7 @@ class Signer(_Form):
         return not (self.name or self.title or self.email or self.phone)
 
 
-class BankUpdateIn(_Request):
+class BankUpdateIn(_Form):
     update_types: list[str] = Field(default_factory=list)
     association_id: UUID
     bank: str
@@ -132,4 +126,3 @@ class RequestSubmitted(BaseModel):
     subject: str
     sent_to: list[str]
     receipt_to: str
-    test: bool = False

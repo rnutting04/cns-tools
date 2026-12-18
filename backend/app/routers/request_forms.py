@@ -101,28 +101,14 @@ def _submit(
     assoc: Association,
     recipients: list[str],
     rows: Rows,
-    test_recipients: list[str],
     attachments: list[EmailAttachment] | None = None,
 ) -> RequestSubmitted:
     """Email the request to `recipients` (one email), send the submitter a
-    receipt, and audit it.
-
-    With `test_recipients` (super admins only) the request goes to those
-    addresses instead, tagged [TEST]; the real list is not emailed.
-    """
+    receipt, and audit it."""
     from app.services.email.tasks import send_email_task
-
-    test = bool(test_recipients)
-    if test:
-        if user.role != UserRole.super_admin:
-            raise HTTPException(status_code=403, detail="Only super admins can send test requests")
-        real = recipients
-        recipients = list(dict.fromkeys(a.lower() for a in test_recipients))
 
     today = _today()
     subject = f"{title} for {assoc.legal_name} – {today.strftime('%m/%d/%Y')}"
-    if test:
-        subject = f"[TEST] {subject}"
     submitter = [
         ("Submitted by", _name(user)),
         ("Email", user.email),
@@ -138,20 +124,11 @@ def _submit(
         if attachments
         else ""
     )
-    test_note = (
-        layout.callout(
-            "<b>Test send.</b> This request would normally go to "
-            f"{escape(', '.join(real))}. Only the test address(es) received it."
-        )
-        if test
-        else ""
-    )
 
     staff_html = layout.render(
         preheader=f"{title} from {_name(user)} for {assoc.legal_name}",
         title=subject,
         blocks=[
-            test_note,
             layout.heading(title),
             layout.paragraph(
                 f"<b>{escape(_name(user))}</b> submitted this request for "
@@ -189,7 +166,7 @@ def _submit(
     log_event(
         db,
         actor=user,
-        action=f"request.{kind}" + (".test" if test else ""),
+        action=f"request.{kind}",
         target_type="association",
         target_id=str(assoc.id),
         metadata={
@@ -199,7 +176,7 @@ def _submit(
         },
     )
     db.commit()
-    return RequestSubmitted(subject=subject, sent_to=recipients, receipt_to=user.email, test=test)
+    return RequestSubmitted(subject=subject, sent_to=recipients, receipt_to=user.email)
 
 
 # ─── Forms ───────────────────────────────────────────────────────────────────
@@ -232,7 +209,6 @@ def coupon_order(
         assoc=assoc,
         recipients=cfg.COUPON_ORDER_RECIPIENTS,
         rows=rows,
-        test_recipients=body.test_recipients,
     )
 
 
@@ -285,7 +261,6 @@ def emergency_check(
         assoc=assoc,
         recipients=cfg.EMERGENCY_CHECK_RECIPIENTS,
         rows=rows,
-        test_recipients=body.test_recipients,
         attachments=attachments,
     )
 
@@ -316,5 +291,4 @@ def bank_update(
         assoc=assoc,
         recipients=cfg.BANK_UPDATE_RECIPIENTS,
         rows=rows,
-        test_recipients=body.test_recipients,
     )

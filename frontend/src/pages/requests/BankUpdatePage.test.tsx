@@ -7,10 +7,9 @@ import BankUpdatePage from './BankUpdatePage'
 
 vi.mock('../../api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }))
-const auth = vi.hoisted(() => ({ role: 'super_admin' }))
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({
-    user: { role: auth.role, fname: 'Ryan', lname: 'N', email: 'ryan@example.com' },
+    user: { role: 'super_admin', fname: 'Ryan', lname: 'N', email: 'ryan@example.com' },
   }),
 }))
 
@@ -28,14 +27,12 @@ const assoc = {
 beforeEach(() => {
   vi.clearAllMocks()
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo // jsdom lacks it
-  auth.role = 'super_admin'
   api.get.mockResolvedValue({ data: [assoc] })
   api.post.mockResolvedValue({
     data: {
-      subject: '[TEST] Bank Account Update for Cordova Villas',
-      sent_to: ['ryan@example.com'],
+      subject: 'Bank Account Update for Cordova Villas',
+      sent_to: ['accounting@example.com'],
       receipt_to: 'ryan@example.com',
-      test: true,
     },
   })
 })
@@ -59,12 +56,11 @@ async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByRole('textbox', { name: /controlling person/i }), 'Pat Lee')
 }
 
-describe('Request forms test mode', () => {
-  it('super admins send to their own address by default', async () => {
+describe('Bank update request', () => {
+  it('sends the form and confirms who received it', async () => {
     const user = userEvent.setup()
     renderPage()
-    expect(screen.getByText(/Test mode: only the addresses below/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /send test to/i })).toHaveValue('ryan@example.com')
+    expect(screen.queryByText(/test mode/i)).not.toBeInTheDocument()
 
     await fillRequired(user)
     await user.click(screen.getByRole('button', { name: /send update request/i }))
@@ -75,21 +71,9 @@ describe('Request forms test mode', () => {
         association_id: 'a1',
         bank: 'Bank of Ozk',
         controlling_person: 'Pat Lee',
-        test_recipients: ['ryan@example.com'],
       }),
     )
-    expect(await screen.findByText(/only \(test mode\)/)).toBeInTheDocument()
-  })
-
-  it('is hidden from everyone else, who always send for real', async () => {
-    auth.role = 'manager'
-    const user = userEvent.setup()
-    renderPage()
-    expect(screen.queryByText(/Test mode/)).not.toBeInTheDocument()
-
-    await fillRequired(user)
-    await user.click(screen.getByRole('button', { name: /send update request/i }))
-    expect(api.post.mock.calls[0][1].test_recipients).toEqual([])
+    expect(await screen.findByText(/was sent to accounting@example.com/)).toBeInTheDocument()
   })
 
   it('needs only the starred fields', async () => {
