@@ -65,3 +65,4 @@ vine==5.1.0
 wcwidth==0.8.1
 pdfplumber
 resend
+pypdf==7.4.2

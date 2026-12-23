@@ -26,6 +26,7 @@ import RequestsPage from '../pages/requests/RequestsPage'
 import CouponOrderPage from '../pages/requests/CouponOrderPage'
 import EmergencyCheckPage from '../pages/requests/EmergencyCheckPage'
 import BankUpdatePage from '../pages/requests/BankUpdatePage'
+import MailOutPage from '../pages/requests/MailOutPage'
 
 const STAFF = ['manager', 'admin', 'super_admin'] as const
 
@@ -91,6 +92,14 @@ export default function AppRouter() {
             element={
               <ProtectedRoute allowedRoles={[...STAFF]}>
                 <BankUpdatePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="requests/mail-out"
+            element={
+              <ProtectedRoute allowedRoles={[...STAFF]}>
+                <MailOutPage />
               </ProtectedRoute>
             }
           />

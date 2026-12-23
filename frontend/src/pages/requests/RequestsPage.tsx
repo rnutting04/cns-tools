@@ -10,6 +10,7 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import PaymentsIcon from '@mui/icons-material/Payments'
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance'
 import TableChartIcon from '@mui/icons-material/TableChart'
+import MarkunreadMailboxIcon from '@mui/icons-material/MarkunreadMailbox'
 import OndemandVideoIcon from '@mui/icons-material/OndemandVideo'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { Link } from 'react-router-dom'
@@ -49,6 +50,13 @@ const ITEMS: Item[] = [
     description: 'Open a new bank account or change who can sign.',
     icon: <AccountBalanceIcon />,
     to: '/requests/bank-update',
+  },
+  {
+    title: 'Mail-Out Request',
+    description:
+      'Fill out the Mail-Out Detail Sheet and Billing Worksheet together, then download both.',
+    icon: <MarkunreadMailboxIcon />,
+    to: '/requests/mail-out',
   },
   {
     title: 'Billing Worksheet',

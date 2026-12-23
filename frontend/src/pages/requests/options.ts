@@ -32,6 +32,10 @@ export const BANK_UPDATE_BANKS = [
 ]
 export const MAX_SIGNERS = 5
 
+// Mail-out request; mirrors backend/app/schemas/mail_out.py.
+export const ENVELOPE_SIZES = ['Small', 'Medium', 'Large']
+export const MAIL_OUT_MAX_ITEMS = 10
+
 export const BILLING_WORKSHEET_VIDEO = 'https://www.loom.com/share/9177c0ad15394baabaeba09a3b0d9a28'
 // "/copy" makes Google prompt for a personal copy, so nobody edits the master.
 export const BILLING_WORKSHEET_COPY =

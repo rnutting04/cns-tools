@@ -9,7 +9,7 @@ export interface RequestSubmitted {
   receipt_to: string
 }
 
-function errorText(err: unknown): string {
+export function errorText(err: unknown): string {
   const detail = (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
   if (typeof detail === 'string') return detail
   if (Array.isArray(detail) && detail.length) {
